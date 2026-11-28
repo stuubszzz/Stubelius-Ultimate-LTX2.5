@@ -1176,7 +1176,7 @@ export class DirectorWindow {
       if (t.audioTrackEnabled !== false && this.val("inpaint_audio", true) === false) return "silent (Fill the gaps is off)";
       return "made by LTX";
     }
-    return `${n} sound${n > 1 ? "s" : ""}${this.val("inpaint_audio", true) !== false ? " · LTX fills the rest" : " · the rest stays silent"}`;
+    return `${n} sound${n > 1 ? "s" : ""}${this.val("inpaint_audio", true) !== false ? " · LTX fills the rest" : " · voice locked, the rest stays silent"}`;
   }
 
   renderFoot() {

@@ -329,13 +329,38 @@ function audioInspector(d, box, s) {
   box.appendChild(audioSwitches(d));
 }
 
+// Sound: one choice for the two switches underneath (use_custom_audio = "Use your sounds", inpaint_audio = "LTX
+// fills the gaps"). "Lock the voice" = your sounds only: LTX makes no sound anywhere else, so it can't say a line
+// again in a gap. Measured 28 Nov 2026 on LTX 2.5 distilled: with the gaps filled, a voice line was said a second
+// time before or after the locked one; locked, every line was said once in 15 of 15 takes.
+export function soundMode(d) {
+  if (d.node.properties?.overrideAudio || d.t.audioTrackEnabled === false) return "ltx";
+  return d.val("inpaint_audio", true) !== false ? "fill" : "lock";
+}
+
+export function setSoundMode(d, mode) {
+  if (mode === "ltx") { d.setAudioOn(false); return; }
+  d.setAudioOn(true);
+  d.setFillGaps(mode === "fill");
+}
+
 function audioSwitches(d) {
   const sec = h("div.i-sec", h("div.i-sech", label("Sound")));
-  const override = !!d.node.properties?.overrideAudio;
-  sec.appendChild(h("label.i-inline", toggle(d.t.audioTrackEnabled !== false && !override, (v) => d.setAudioOn(v),
-    "Your sounds on the Audio lane are used"), "Use your sounds"));
-  sec.appendChild(h("label.i-inline", toggle(d.val("inpaint_audio", true) !== false, (v) => d.setFillGaps(v),
-    "LTX makes sound where none of yours plays"), "LTX fills the gaps"));
+  const mode = soundMode(d);
+  const hasClips = d.t.audioSegments.some((s) => s.audioFile || s._uploading);
+  sec.appendChild(seg([
+    ["ltx", "LTX makes it", "wave", "LTX makes all the sound; your clips on the Audio lane are not used"],
+    ["fill", "Mine + LTX", null, "Your clips play where you put them; LTX makes sound in the gaps"],
+    ["lock", "Lock the voice", "lock", "Only your clips: LTX makes no sound of its own, so it can't say a line twice"],
+  ], mode, (v) => setSoundMode(d, v), "i-soundmode"));
+  if (mode === "fill" && hasClips) {
+    sec.appendChild(h("div.i-note", icon("info", 14),
+      "LTX can say your line again in the gaps. Lock the voice stops that."));
+  } else if (mode === "lock") {
+    sec.appendChild(h("div.i-note", icon("info", 14),
+      hasClips ? "Your clips play exactly as they are; everything else stays silent. Add room tone and effects in your edit. In Output, keep the winner's sound as you heard it."
+               : "Put your voice lines on the Audio lane at the second they're spoken. Write the same words in quotes in the prompt."));
+  }
   sec.appendChild(h("div.i-note.dim", icon("info", 14), `Now: ${d.audioSummary()}`));
   return sec;
 }

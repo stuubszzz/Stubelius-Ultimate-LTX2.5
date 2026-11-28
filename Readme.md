@@ -22,6 +22,17 @@ Install steps, settings and RTX 5090 render times: [the Stubelius Ultimate LTX 2
 see it full size.</em>
 </div>
 
+## What's new in 2.3
+
+- **Lock the voice**: LTX 2.5 likes to say a short line twice to fill the clip. In the Director's Inspector,
+  **Sound** now has three choices: **LTX makes it**, **Mine + LTX** (your clips on the Audio lane, LTX fills the
+  gaps) and **Lock the voice** (only your clips). Make the line first with any voice model, put it on the Audio
+  lane at its second, write the same words in quotes in the prompt and pick Lock the voice: LTX can't add speech
+  anywhere, so every line is said once (15 of 15 takes in our test; with the gaps filled, LTX said the line again
+  in a gap). The rest of the clip is silent: add room tone and effects in your edit, and in Output keep the
+  winner's sound as you heard it. Same switches as before (*Use your sounds* on, *LTX fills the gaps* off), so
+  older workflows open as they were.
+
 ## What's new in 2.2
 
 Two more finish choices in **Output**, from Stubelius Ultimate H3:
@@ -145,6 +156,7 @@ either. Chunk render, packed timelines and timeline files are in the classic edi
 ### What works
 
 - Timeline with image, text, audio and video segments
+- Locked voice lines (Sound: Lock the voice)
 - Prompt zones and prompt relay
 - Image anchors and end frames (in the window: Last frame on the Keyframes lane; in the classic editor:
   right click a segment → "pin to last frame")
